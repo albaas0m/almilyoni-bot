@@ -1,7 +1,7 @@
 //@version=6
 // المليوني v3 — تنبيهات البوت (21 نوفمبر 2026)
 // نفس شروط almilyoni_weekly.trades_for بالضبط، والحساب على سيرفرات TradingView بدل ما البوت يطلب الشموع.
-// حطه على شارت 15 دقيقة (ساعات السوق العادية بس، بدون ما قبل/بعد السوق) لكل سهم: NVDA, TSLA, AAPL, AMD, AVGO, LRCX, TSM, ARM (8 تنبيهات)
+// حطه على شارت 15 دقيقة (يشتغل صح حتى لو Extended Hours مفعّل — الحساب على الجلسة الرسمية بس) لكل سهم: NVDA, TSLA, AAPL, AMD, AVGO, LRCX, TSM, ARM (8 تنبيهات)
 // ⚠️ أي تعديل على هالكود ما يوصل للتنبيهات القائمة: لازم تنحذف التنبيهات الـ8 وتنسوى من جديد (ملاحظة Gemini).
 // التنبيه: Condition = هذا المؤشر ← "المليوني إشارة" (مرة عند إغلاق الشمعة)، وWebhook URL = رابط ntfy اللي عطاك إياه Claude.
 //
@@ -12,43 +12,50 @@ indicator("المليوني v3 — تنبيهات البوت", overlay = true)
 
 spySym = input.symbol("AMEX:SPY", "SPY")
 
-// ZLSMA 32
-lsma = ta.linreg(close, 32, 0)
-zl = 2 * lsma - ta.linreg(lsma, 32, 0)
+// (29 نوفمبر) من 7 ديسمبر ناسداك يفتح 23 ساعة (جلسة ليلية 9م–4ص نيويورك).
+// عشان الإشارات ما تتأثر بإعداد الشارت (Extended Hours) ولا بتداول الليل: كل الحساب يصير على الجلسة الرسمية بس،
+// بنفس شموع البايثون (9:30–4:00)، والتنبيه ما يطلع إلا على شمعة داخل الجلسة الرسمية.
+tReg = ticker.modify(syminfo.tickerid, session.regular)
+spyReg = ticker.modify(spySym, session.regular)
 
-// UT Bot (ATR 10، حساسية 1) — نفس ut_zlsma في البايثون
-a = ta.atr(10)
-var float ts = na
-float old = ts
-float p = nz(old, 0)
-if not na(a)
-    ts := close > p and close[1] > p ? math.max(p, close - a) : close < p and close[1] < p ? math.min(p, close + a) : close > p ? close - a : close + a
-utBuy = not na(old) and close > ts and close[1] <= old
-utSell = not na(old) and close < ts and close[1] >= old
+core() =>
+    // ZLSMA 32
+    lsma = ta.linreg(close, 32, 0)
+    zl = 2 * lsma - ta.linreg(lsma, 32, 0)
+    // UT Bot (ATR 10، حساسية 1) — نفس ut_zlsma في البايثون
+    a = ta.atr(10)
+    var float ts = na
+    float old = ts
+    float p = nz(old, 0)
+    if not na(a)
+        ts := close > p and close[1] > p ? math.max(p, close - a) : close < p and close[1] < p ? math.min(p, close + a) : close > p ? close - a : close + a
+    utBuy = not na(old) and close > ts and close[1] <= old
+    utSell = not na(old) and close < ts and close[1] >= old
+    vw = ta.vwap(hlc3)
+    var int nSess = 0
+    var int sessBefore = 0
+    if session.isfirstbar_regular
+        sessBefore := nSess
+    lastBar = session.islastbar_regular
+    if lastBar
+        nSess += 1
+    // الحجم والوقت (دقايق افتتاح الشمعة الجاية من 9:30 نيويورك)
+    vavg = ta.sma(volume, 20)[1]
+    mins = hour(time_close, "America/New_York") * 60 + minute(time_close, "America/New_York") - 570
+    timeOk = mins >= 0 and mins <= 330 and (mins <= 120 or volume >= 2.0 * vavg)
+    base = not lastBar and not na(zl) and not na(zl[3]) and sessBefore >= 10 and volume >= 1.2 * vavg and timeOk
+    side = base and utBuy and close > zl and close > vw ? 1 : base and utSell and close < zl and close < vw ? -1 : 0
+    [side, a, zl, close]
 
-// VWAP الجلسة للسهم وSPY
-vw = ta.vwap(hlc3)
-[spyC, spyVw] = request.security(spySym, timeframe.period, [close, ta.vwap(hlc3)])
+[sideR, a, zl, cR] = request.security(tReg, timeframe.period, core(), gaps = barmerge.gaps_on)
+[spyC, spyVw] = request.security(spyReg, timeframe.period, [close, ta.vwap(hlc3)], gaps = barmerge.gaps_on)
 
-// EMA50 اليومي لإغلاق أمس (بعد مراجعة Gemini، 21 نوفمبر): من الفريم اليومي مباشرة بدل الحساب اليدوي —
-// أدق ويتحمل أيام نص الدوام وحد عدد الشموع. [1] + lookahead_on = قيمة الأمس بدون نظر للمستقبل.
-emaPrev = request.security(syminfo.tickerid, "D", ta.ema(close, 50)[1], lookahead = barmerge.lookahead_on)
-var int nSess = 0
-var int sessBefore = 0
-if session.isfirstbar_regular
-    sessBefore := nSess
-lastBar = session.islastbar_regular
-if lastBar
-    nSess += 1
+// EMA50 اليومي لإغلاق أمس (بعد مراجعة Gemini، 21 نوفمبر): من الفريم اليومي مباشرة — [1] + lookahead_on = قيمة الأمس بدون نظر للمستقبل.
+emaPrev = request.security(tReg, "D", ta.ema(close, 50)[1], lookahead = barmerge.lookahead_on)
 
-// الحجم والوقت (دقايق افتتاح الشمعة الجاية من 9:30 نيويورك)
-vavg = ta.sma(volume, 20)[1]
-mins = hour(time_close, "America/New_York") * 60 + minute(time_close, "America/New_York") - 570
-timeOk = mins >= 0 and mins <= 330 and (mins <= 120 or volume >= 2.0 * vavg)
-base = not lastBar and not na(zl) and not na(zl[3]) and sessBefore >= 10 and not na(emaPrev) and volume >= 1.2 * vavg and timeOk
-
-callSig = base and utBuy and close > zl and close > vw and spyC > spyVw and close < emaPrev
-putSig = base and utSell and close < zl and close < vw and spyC < spyVw and close > emaPrev
+inReg = session.ismarket and not na(sideR) and not na(spyC) and not na(emaPrev)
+callSig = inReg and sideR == 1 and spyC > spyVw and cR < emaPrev
+putSig = inReg and sideR == -1 and spyC < spyVw and cR > emaPrev
 
 plot(zl, "ZLSMA", color.yellow, 2)
 plotshape(callSig, "CALL", shape.triangleup, location.belowbar, color.green, size = size.small)
