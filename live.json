@@ -61,16 +61,48 @@
    "why": "وقف",
    "opt_exit": 3.391,
    "opt_usd": -63
+  },
+  {
+   "key": "AAPL-1796050800",
+   "day": "2026-11-30",
+   "symbol": "AAPL",
+   "side": "P",
+   "t_entry": 1796050800,
+   "entry": 356.69,
+   "target": 353.85,
+   "stop": 360.96,
+   "atr": 1.4214422583531243,
+   "expiry": "2026-12-11",
+   "strike": 350.0,
+   "opt_entry": 3.363,
+   "opt_entry_at": 1796050835,
+   "src": "أبيان لحظي",
+   "delta": 0.318,
+   "day_vol": null,
+   "oi": null,
+   "spread_pct": null,
+   "iv": 0.254,
+   "rr_ratio": 0.78,
+   "rr_gain": 94,
+   "rr_loss": 121,
+   "filter_level": "كل الفلاتر",
+   "filters_relaxed": [],
+   "liq_unknown": [
+    "vol",
+    "oi",
+    "spread"
+   ],
+   "why_chosen": "نسبة ربح/خسارة 0.78 (+94$ عند الهدف، -121$ عند الوقف) · دلتا 0.32 · حجم غير متوفر · OI غير متوفر · سبريد غير متوفر · مستوى الفلاتر: كل الفلاتر · من 11 مرشح (و17 ضمن الميزانية)"
   }
  ],
  "tv_calls": {
   "day": "2026-11-30",
-  "n": 2
+  "n": 3
  },
  "ntfy": {},
  "tvlog": {
-  "last_ok": 1796049935,
-  "events": 0
+  "last_ok": 1796050835,
+  "events": 2
  },
  "seen": {
   "AVGO-1795532400": 1795535151,
