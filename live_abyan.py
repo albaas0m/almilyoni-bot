@@ -15,6 +15,7 @@ import almilyoni_weekly as m
 import fetch_real as f
 import abyan
 import tv
+import orders   # (1 ديسمبر) أوامر مقترحة بموافقة أحمد على تيليجرام — مطفية بدون orders_on وTG_TOKEN
 
 ROOT = Path(__file__).resolve().parent; LIVE = ROOT / 'live.json'; NY = m.NY; UTC = timezone.utc
 MAX_STRIKES, JOB_SEC = 15, 5 * 3600 + 50 * 60
@@ -113,6 +114,7 @@ def choose_contract(sym, side, S, a, now, st=None):
     """(24 نوفمبر) المفاضلة الجديدة (contract_select) بدل أول عقد في الميزانية. يرجع sel (فيه c + حقول التسجيل) أو None."""
     cands = gather_live(sym, side, S, now)
     if st is not None: tv_liquidity(sym, side, cands, now, st)
+    choose_contract.cands = cands          # (1 ديسمبر) نفس المرشحين للأمر المقترح (ميزانية 500$) بدون طلبات زيادة
     sel, why = cs.select(cands, side, S, a)
     if not sel: log('ما لقيت عقد:', sym, side, why, f'({len(cands)} مرشح)')
     return sel
@@ -458,6 +460,9 @@ def enter(st, t, now):
     else:
         rec.update(note='ما لقيت ولا عقد ضمن 100–1000$ بين مرشحي أبيان (3 تواريخ)', t_exit=int(now), why='بدون عقد'); log('دخول بدون عقد', key)
     st['trades'].append(rec); save(st, f"لحظي: دخول {t['symbol']} {t['side']}")
+    if c and orders.ENABLED:     # (1 ديسمبر) يجهّز أمر شراء مقترح بس — ما ينرسل شي بدون موافقة أحمد. أي خطأ هنا ما يأثر على التسجيل
+        try: orders.propose_buy(st, rec, getattr(choose_contract, 'cands', []), now); save(st, f"لحظي: أمر مقترح {t['symbol']}")
+        except Exception as e: log('⚠️ تجهيز الأمر المقترح فشل:', repr(e)[:200])
 
 
 def check_exits(st, now, close_all=False):
@@ -474,6 +479,9 @@ def check_exits(st, now, close_all=False):
         r['opt_usd'] = usd
         log('خروج', r['symbol'], why, f'{p * 100:.0f}$' if p else '—', usd)
         save(st, f"لحظي: خروج {r['symbol']} ({why})")
+        if orders.ENABLED:       # (1 ديسمبر) إذا فيه شراء حقيقي انرسل لهالصفقة: يجهّز أمر البيع للموافقة
+            try: orders.propose_sell(st, r, p, now) and save(st, f"لحظي: أمر بيع مقترح {r['symbol']}")
+            except Exception as e: log('⚠️ تجهيز أمر البيع فشل:', repr(e)[:200])
 
 
 def main():
@@ -532,6 +540,11 @@ def main():
                 last_bar = bar
                 for t in new_signals(now, st): enter(st, t, now)
             check_exits(st, now, close_all=mins >= cm - 1)                             # دقيقة قبل الإغلاق يقفل الكل
+            if orders.ENABLED:   # (1 ديسمبر) كل دقيقة: ردود تيليجرام (موافقة/رفض) — مستقل عن التسجيل
+                try:
+                    n0 = json.dumps(st.get('orders', {}), sort_keys=True); orders.poll(st, now)
+                    if json.dumps(st.get('orders', {}), sort_keys=True) != n0: save(st, 'لحظي: رد على أمر مقترح')
+                except Exception as e: log('⚠️ قراءة تيليجرام فشلت:', repr(e)[:200])
         except Exception:
             log(traceback.format_exc()[-600:])
         if a.once: break
