@@ -194,6 +194,37 @@ def webhook_signals(now, st):
     return out
 
 
+# ───── مستقبل Google (1 ديسمبر): التنبيه يوصل من TradingView لسكربت Google مباشرة، بدون حد TradingView وبدون ntfy ─────
+RELAY_URL = (ROOT / 'relay_url').read_text().strip() if (ROOT / 'relay_url').exists() else ''
+RELAY = bool(RELAY_URL) and bool(NTFY_KEY) and SIGNAL_ALERTS
+
+
+def relay_signals(now, st):
+    w = st.setdefault('relay', {}); since = w.get('last_id') or ''
+    url = RELAY_URL + '?' + urllib.parse.urlencode({'k': NTFY_KEY, 'since': since})
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'almilyoni-bot/1'}), timeout=30) as r:
+        evs = json.loads(r.read().decode()).get('events') or []
+    w['last_ok'] = int(now)
+    out, late = [], []; batch = set()
+    for ev in evs:
+        try: x = json.loads(ev.get('message', ''))
+        except ValueError: w['last_id'] = ev['id']; continue
+        sig = parse_alert(x, 'Google', now)
+        if not sig or is_seen(st, sig) or sig_key(sig) in batch: w['last_id'] = ev['id']; continue
+        if now - sig['t'] > STALE_SEC:
+            if datetime.fromtimestamp(sig['t'], NY).date() == datetime.fromtimestamp(now, NY).date():
+                late.append(dict(sig=sig, fire_id=None, wh='google'))       # فاتت (البوت كان طافي): أثر رجعي
+            else: mark_seen(st, now, sig)
+            batch.add(sig_key(sig)); w['last_id'] = ev['id']; continue
+        try: t = build_signal(sig, now)
+        except Exception as e:                                 # فشل أبيان: نوقف هنا ونعيد الدورة الجاية (last_id ما تقدم)
+            log('⚠️ فشل سعر أبيان لإشارة Google، أعيد الدورة الجاية:', sig['symbol'], repr(e)[:150]); break
+        batch.add(sig_key(sig)); w['last_id'] = ev['id']; t['sig'] = sig
+        log('📩 إشارة من Google:', t['symbol'], t['side'], 'سعر أبيان', t['entry'])
+        out.append(t)
+    return out, late
+
+
 # ───── سجل التنبيهات في TradingView (المصدر الأساسي) ─────
 def tv_budget(now, st, need=1):
     """عداد tv_calls والميزانية اليومية (مشتركة مع new_signals): يرفع QuotaError إذا خلصت أو إذا الحارس المشترك مانع الطلب."""
@@ -454,7 +485,7 @@ def main():
         t0 = time.time(); S = stock_px(a.test[0]); c = choose_contract(a.test[0], a.test[1], S, 0.02 * S / 3, time.time(), load())
         log(a.test, 'السهم', S, '← العقد', c and (c['c']['exp'].isoformat(), c['c']['K'], f"{c['c']['price'] * 100:.0f}$", c['why']), f'({time.time() - t0:.1f} ثانية)')
         save(load(), 'لحظي: اختبار'); return
-    st = load(); log('مصدر الإشارات:', ('سجل تنبيهات TradingView (أساسي)' + (' + ntfy (سريع)' if WEBHOOK else '')) if SIGNAL_ALERTS else 'طلب الشموع من TradingView'); last_bar = None; closed = None; last_rec = 0.0; last_keep = 0.0; tl = dict(bar=None, due=0.0, tries=0, done=False)
+    st = load(); log('مصدر الإشارات:', ('مستقبل Google (أساسي) + ' if RELAY else '') + ('سجل تنبيهات TradingView (أساسي)' + (' + ntfy (سريع)' if WEBHOOK else '')) if SIGNAL_ALERTS else 'طلب الشموع من TradingView'); last_bar = None; closed = None; last_rec = 0.0; last_keep = 0.0; tl = dict(bar=None, due=0.0, tries=0, done=False)
     while True:
         now = time.time(); d = datetime.fromtimestamp(now, NY); mins = d.hour * 60 + d.minute - 570; cm = close_min(d)
         if time.time() - T0 > JOB_SEC:
@@ -488,6 +519,12 @@ def main():
                         try:
                             for t in webhook_signals(now, st): enter(st, t, now); mark_seen(st, now, t['sig'])
                         except Exception as e: log('⚠️ قراءة ntfy فشلت (السجل يغطي):', repr(e)[:200])
+                    if RELAY:                                                          # كل دقيقة: مستقبل Google (المصدر الأساسي من 1 ديسمبر)
+                        try:
+                            live_r, late_r = relay_signals(now, st)
+                            for t in live_r: enter(st, t, now); mark_seen(st, now, t['sig'])
+                            if late_r: tvlog_late(now, st, late_r)
+                        except Exception as e: log('⚠️ قراءة Google فشلت (السجل يغطي):', repr(e)[:200])
                     if tl['bar'] != bar: tl.update(bar=bar, due=bar * 900 + TVLOG_DELAY, tries=0, done=False)     # السجل: مرة بعد إغلاق كل شمعة بـ 35 ثانية
                     if not tl['done'] and now >= tl['due']: tvlog_step(now, st, tl)
                     if tl.get('pending'): tvlog_pending(now, st, tl)
