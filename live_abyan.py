@@ -533,7 +533,11 @@ def main():
                             for t in live_r: enter(st, t, now); mark_seen(st, now, t['sig'])
                             if late_r: tvlog_late(now, st, late_r)
                         except Exception as e: log('⚠️ قراءة Google فشلت (السجل يغطي):', repr(e)[:200])
-                    if tl['bar'] != bar: tl.update(bar=bar, due=bar * 900 + TVLOG_DELAY, tries=0, done=False)     # السجل: مرة بعد إغلاق كل شمعة بـ 35 ثانية
+                    if tl['bar'] != bar:     # السجل: بعد إغلاق الشمعة بـ 35 ثانية
+                        # (1 ديسمبر، طلب أحمد) توفير حد TradingView: إذا مستقبل Google شغال (نجح خلال آخر 3 دقايق) نقرا السجل مرة بالساعة بس
+                        # (يلحق أي تنبيه ما وصل Google بأثر رجعي)، وإذا Google متعطل نرجع نقراه كل شمعة.
+                        relay_ok = RELAY and now - st.get('relay', {}).get('last_ok', 0) <= 180
+                        tl.update(bar=bar, due=bar * 900 + TVLOG_DELAY, tries=0, done=relay_ok and bar % 4 != 0)
                     if not tl['done'] and now >= tl['due']: tvlog_step(now, st, tl)
                     if tl.get('pending'): tvlog_pending(now, st, tl)
             elif 0 <= mins <= m.LATE_MIN + 1 and bar != last_bar and now % 900 >= 25:   # 25 ثانية بعد إغلاق الشمعة
