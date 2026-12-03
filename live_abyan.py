@@ -93,7 +93,8 @@ def tv_liquidity(sym, side, cands, now, st):
     return {}
 
 
-BUDGET_CAPS = (m.BUDGET, orders.BUDGET)   # سقف التسجيل (1000$) وسقف الأمر الحقيقي (500$)
+# (سقف، تكلفة العقد) بنفس حساب كل جهة: التسجيل 1000$ (fmv + عمولة) والأمر الحقيقي 500$ (سعر الحد +3% مقرّب للتكة + عمولة)
+BUDGET_CAPS = ((m.BUDGET, lambda p: p * 100 + m.COMM), (orders.BUDGET, lambda p: orders.limit_px(p, 'buy') * 100 + orders.COMM))
 
 
 def gather_live(sym, side, S, now, n_exp=3, per_exp=6):
@@ -118,14 +119,21 @@ def gather_live(sym, side, S, now, n_exp=3, per_exp=6):
         def price(k):
             if k not in px: px[k] = opt_px(sym, exp, side, k)
             return px[k]
-        for cap in BUDGET_CAPS:
-            fits = lambda p: p and p * 100 >= m.PREM_MIN and p * 100 * 1.03 + m.COMM <= cap
+        for cap, cost in BUDGET_CAPS:
+            ok = lambda p: bool(p) and cost(p) <= cap                                # يدخل تحت السقف (نفس حساب البوت/الأمر بالضبط)
+            fits = lambda p: ok(p) and p * 100 >= m.PREM_MIN
             if any(c['exp'] == exp and fits(c['price']) for c in out) or not otm: continue
             lo, hi = 0, len(otm) - 1; best = None
             while lo <= hi:
                 mid = (lo + hi) // 2; p = price(otm[mid])
-                if p and p * 100 * 1.03 + m.COMM <= cap: best, hi = mid, mid - 1     # يدخل: نجرب أقرب للسعر
-                else: lo = mid + 1                                                   # غالي (أو بدون سعر): نبعد
+                if p is None:                                                        # سترايك بدون سعر: نجرب أقرب جار له سعر بدل ما نكسر البحث
+                    j = next((j for j in range(mid + 1, hi + 1) if price(otm[j]) is not None), None)
+                    if j is None: hi = mid - 1; continue
+                    mid, p = j, price(otm[j])
+                if ok(p): best, hi = mid, mid - 1                                    # يدخل: نجرب أقرب للسعر
+                else: lo = mid + 1                                                   # غالي: نبعد
+            if best is None:                                                         # احتياط: مسح خطي (أول 25 سترايك بعيد)
+                best = next((i for i, k in enumerate(otm[:25]) if ok(price(k))), None)
             if best is None: continue
             for k in otm[best:best + 2]:
                 p = price(k)

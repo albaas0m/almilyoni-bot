@@ -60,5 +60,9 @@ L.opt_px = px2
 c2 = L.gather_live('AMD', 'C', S2, NOW)
 sel2 = L.choose_contract('AMD', 'C', S2, A * 2.5, NOW, {'trades': []})
 check('سهم غالي: يلقى عقد ضمن 1000$ بدل "بدون عقد"', sel2 is not None and sel2['c']['price'] * 100 + m.COMM <= m.BUDGET)
-check('سهم غالي: فيه مرشح ضمن 500$ للأمر المقترح', any(c['price'] * 100 * 1.03 + m.COMM <= 500 and c['price'] * 100 >= m.PREM_MIN for c in c2))
+import orders
+check('سهم غالي: فيه مرشح ضمن 500$ للأمر المقترح', orders.pick_500(c2, 'C', S2, A * 2.5)[0] is not None)
+# سترايكات بدون سعر وسط البحث ما تكسره
+L.opt_px = lambda sym, exp, side, K: None if K in (530.0, 535.0, 600.0) else px2(sym, exp, side, K)
+check('سترايكات بدون سعر: يلقى عقد برضو', L.choose_contract('AMD', 'C', S2, A * 2.5, NOW, {'trades': []}) is not None)
 print('\nالنتيجة:', 'نجح كل شي' if all(ok) else 'فيه فشل', f'({sum(ok)}/{len(ok)})'); raise SystemExit(0 if all(ok) else 1)
