@@ -51,4 +51,14 @@ check('كل مرشح فيه دلتا وتذبذب وسعر، وعددهم معق
 L.choose_contract.__globals__['gather_live'] = L.gather_live
 sel = L.choose_contract('AVGO', 'C', S, A, NOW, {'trades': []})
 check('choose_contract يرجع عقد داخل نطاق الدلتا من المرشحين', sel and 0.25 <= abs(sel['c']['delta']) <= 0.55 and sel['ratio'] is not None)
+
+# (3 ديسمبر) سهم غالي مثل AMD 464$: سترايكات الدلتا كلها فوق 1000$ ← لازم يلقى عقد بعيد يدخل الميزانية (ما يرجع بدون عقد)
+S2 = 464.41; KS2 = [float(k) for k in range(400, 701, 5)]
+L.abyan.call = lambda tool, args: dict(contracts=[dict(strike_price=k) for k in KS2])
+def px2(sym, exp, side, K): T = m.yearfrac(NOW, exp.isoformat()); return round(m.bs_price(side, S2, K, T, 0.75), 2)
+L.opt_px = px2
+c2 = L.gather_live('AMD', 'C', S2, NOW)
+sel2 = L.choose_contract('AMD', 'C', S2, A * 2.5, NOW, {'trades': []})
+check('سهم غالي: يلقى عقد ضمن 1000$ بدل "بدون عقد"', sel2 is not None and sel2['c']['price'] * 100 + m.COMM <= m.BUDGET)
+check('سهم غالي: فيه مرشح ضمن 500$ للأمر المقترح', any(c['price'] * 100 * 1.03 + m.COMM <= 500 and c['price'] * 100 >= m.PREM_MIN for c in c2))
 print('\nالنتيجة:', 'نجح كل شي' if all(ok) else 'فيه فشل', f'({sum(ok)}/{len(ok)})'); raise SystemExit(0 if all(ok) else 1)

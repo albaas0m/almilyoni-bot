@@ -93,6 +93,9 @@ def tv_liquidity(sym, side, cands, now, st):
     return {}
 
 
+BUDGET_CAPS = (m.BUDGET, orders.BUDGET)   # سقف التسجيل (1000$) وسقف الأمر الحقيقي (500$)
+
+
 def gather_live(sym, side, S, now, n_exp=3, per_exp=6):
     """كل المرشحين من سلسلة أبيان لأقرب 3 تواريخ: السترايكات الموجودة فعلاً، نختار اللي دلتاها المتوقعة (من تذبذب أقرب سترايك) بين 0.2 و0.62،
     ونسعّر كل واحد من أبيان (fmv). بدون TradingView."""
@@ -104,9 +107,31 @@ def gather_live(sym, side, S, now, n_exp=3, per_exp=6):
         iv0 = c0['iv'] if c0 else 0.45; T = m.yearfrac(now, exp.isoformat())
         near = sorted((k for k in ks if 0.2 <= abs(cs.bs_delta(side, S, k, T, iv0)) <= 0.62 and k != atm), key=lambda k: abs(abs(cs.bs_delta(side, S, k, T, iv0)) - 0.42))[:per_exp]
         if c0: out.append(c0)
+        px = {atm: p0}
         for k in near:
-            p = opt_px(sym, exp, side, k); c = cs.make_cand(exp, side, k, p, S, now) if p else None
+            p = px[k] = opt_px(sym, exp, side, k); c = cs.make_cand(exp, side, k, p, S, now) if p else None
             if c: out.append(c)
+        # (3 ديسمبر) السهم الغالي (AMD 464$): كل سترايكات الدلتا 0.2–0.62 فوق 1000$ فطلع "بدون عقد".
+        # الحل: لكل سقف (1000$ للتسجيل، 500$ للأمر المقترح) إذا ما فيه مرشح يدخل فيه، نبحث ثنائي في السترايكات
+        # خارج النقود (السعر ينزل كل ما بعدنا) لين نلقى أغلى عقد يدخل تحت السقف، ونضيفه هو وجاره.
+        otm = [k for k in ks if k > atm] if side == 'C' else sorted((k for k in ks if k < atm), reverse=True)
+        def price(k):
+            if k not in px: px[k] = opt_px(sym, exp, side, k)
+            return px[k]
+        for cap in BUDGET_CAPS:
+            fits = lambda p: p and p * 100 >= m.PREM_MIN and p * 100 * 1.03 + m.COMM <= cap
+            if any(c['exp'] == exp and fits(c['price']) for c in out) or not otm: continue
+            lo, hi = 0, len(otm) - 1; best = None
+            while lo <= hi:
+                mid = (lo + hi) // 2; p = price(otm[mid])
+                if p and p * 100 * 1.03 + m.COMM <= cap: best, hi = mid, mid - 1     # يدخل: نجرب أقرب للسعر
+                else: lo = mid + 1                                                   # غالي (أو بدون سعر): نبعد
+            if best is None: continue
+            for k in otm[best:best + 2]:
+                p = price(k)
+                if fits(p) and not any(c['exp'] == exp and c['K'] == k for c in out):
+                    c = cs.make_cand(exp, side, k, p, S, now)
+                    if c: out.append(c)
     return out
 
 
