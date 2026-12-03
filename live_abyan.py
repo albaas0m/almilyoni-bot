@@ -321,7 +321,9 @@ def retro_pick(sym, side, S, t0, now, st, a):
         ks = sorted({float(c['strike_price']) for c in abyan.call('browse_options_chain', dict(symbol=sym, expiration_date=exp.isoformat(), type=typ, limit=250)).get('contracts', [])})
         if not ks: continue
         T = m.yearfrac(t0, exp.isoformat()); iv = 0.45; tried = set(); got = []
-        order = lambda ivx: sorted(ks, key=lambda k: abs(abs(cs.bs_delta(side, S, k, T, ivx)) - 0.42))
+        # (3 ديسمبر) نقدّم السترايكات اللي سعرها المتوقع داخل 100–1000$ (السهم الغالي مثل AMD: القريبة كلها فوق الميزانية)
+        fit = lambda k, ivx: m.PREM_MIN <= m.bs_price(side, S, k, T, ivx) * 100 <= m.BUDGET - m.COMM
+        order = lambda ivx: sorted(ks, key=lambda k: (not fit(k, ivx), abs(abs(cs.bs_delta(side, S, k, T, ivx)) - 0.42)))
         while calls < RETRO_MAX_CALLS:
             nxt = next((k for k in order(iv) if k not in tried), None)
             if nxt is None: break
@@ -335,7 +337,7 @@ def retro_pick(sym, side, S, t0, now, st, a):
             if vol < RETRO_MIN_VOL: why.append(f'{exp} {nxt}: سيولة ضعيفة (حجم {vol})'); continue
             c.update(t=first['t'], hi=first['h']); cands.append(c); got.append(c)
             if len(got) >= 3: break
-        if cands: break
+        if any(cs.in_budget(c) for c in cands): break
     sel, w2 = cs.select(cands, side, S, a)
     if not sel: why.append(w2 or 'ما فيه مرشح')
     return sel, '؛ '.join(why[-8:]) + (f' (وصلت سقف {RETRO_MAX_CALLS} طلبات)' if calls >= RETRO_MAX_CALLS else '')
