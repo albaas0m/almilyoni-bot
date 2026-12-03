@@ -310,6 +310,23 @@
    "expires": 1796309462,
    "status": "proposed",
    "msg_id": null
+  },
+  "86fc04": {
+   "id": "86fc04",
+   "kind": "buy",
+   "trade_key": "AMD-1796309100",
+   "symbol": "AMD",
+   "side": "C",
+   "exp": "2026-12-18",
+   "K": 580.0,
+   "occ": "AMD261218C00580000",
+   "qty": 1,
+   "fmv": 3.092,
+   "limit": 3.2,
+   "created": 1796309162,
+   "expires": 1796309462,
+   "status": "proposed",
+   "msg_id": null
   }
  }
 }
