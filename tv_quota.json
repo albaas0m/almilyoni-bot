@@ -1,6 +1,6 @@
 {
- "fails": 10,
- "until": 1796245356.5701253,
+ "fails": 11,
+ "until": 1796317239.475721,
  "last_error": "TradingView رجّع نص مو بيانات: tool_pre_invoke blocked by plugin ToolQuotaPlugin: TOOL_QUOTA_EXCEEDED - Tool call quota exceeded (You’ve reached your daily usage limit, and a 10-minute MCP cooldown ha",
- "at": 1796238156
+ "at": 1796310039
 }
