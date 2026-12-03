@@ -126,20 +126,24 @@ def gather_live(sym, side, S, now, n_exp=3, per_exp=6):
             lo, hi = 0, len(otm) - 1; best = None
             while lo <= hi:
                 mid = (lo + hi) // 2; p = price(otm[mid])
+                m0 = mid
                 if p is None:                                                        # سترايك بدون سعر: نجرب أقرب جار له سعر بدل ما نكسر البحث
                     j = next((j for j in range(mid + 1, hi + 1) if price(otm[j]) is not None), None)
                     if j is None: hi = mid - 1; continue
                     mid, p = j, price(otm[j])
-                if ok(p): best, hi = mid, mid - 1                                    # يدخل: نجرب أقرب للسعر
+                if ok(p): best, hi = mid, m0 - 1                                     # يدخل: نجرب أقرب للسعر (اللي بين m0 وmid كلها بدون سعر)
                 else: lo = mid + 1                                                   # غالي: نبعد
-            if best is None:                                                         # احتياط: مسح خطي (أول 25 سترايك بعيد)
-                best = next((i for i, k in enumerate(otm[:25]) if ok(price(k))), None)
+            if best is None:                                                         # احتياط: مسح خطي على كل السترايكات البعيدة
+                best = next((i for i, k in enumerate(otm) if ok(price(k))), None)
             if best is None: continue
-            for k in otm[best:best + 2]:
+            added = 0                                                                # نمشي للأبعد لين نضيف عقدين صالحين (لو واحد ما انحسب تذبذبه نكمل)
+            for k in otm[best:]:
                 p = price(k)
+                if p is not None and p * 100 < m.PREM_MIN: break                    # صار أرخص من 100$: ما فيه فايدة نكمل
                 if fits(p) and not any(c['exp'] == exp and c['K'] == k for c in out):
                     c = cs.make_cand(exp, side, k, p, S, now)
-                    if c: out.append(c)
+                    if c: out.append(c); added += 1
+                if added >= 2: break
     return out
 
 
