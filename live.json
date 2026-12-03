@@ -257,5 +257,24 @@
   "last_ok": 1796309162,
   "last_id": "1796309118097-14222"
  },
- "tg": {}
+ "tg": {},
+ "orders": {
+  "bb1816": {
+   "id": "bb1816",
+   "kind": "buy",
+   "trade_key": "ARM-1796309100",
+   "symbol": "ARM",
+   "side": "C",
+   "exp": "2026-12-11",
+   "K": 190.0,
+   "occ": "ARM261211C00190000",
+   "qty": 1,
+   "fmv": 4.514,
+   "limit": 4.65,
+   "created": 1796309162,
+   "expires": 1796309462,
+   "status": "proposed",
+   "msg_id": null
+  }
+ }
 }
