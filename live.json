@@ -370,6 +370,23 @@
    "expires": 1796309462,
    "status": "expired",
    "msg_id": null
+  },
+  "d9fb46": {
+   "id": "d9fb46",
+   "kind": "buy",
+   "trade_key": "TSLA-1796395500",
+   "symbol": "TSLA",
+   "side": "P",
+   "exp": "2026-12-16",
+   "K": 392.5,
+   "occ": "TSLA261216P00392500",
+   "qty": 1,
+   "fmv": 4.674,
+   "limit": 4.85,
+   "created": 1796395562,
+   "expires": 1796395862,
+   "status": "proposed",
+   "msg_id": null
   }
  }
 }
