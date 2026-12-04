@@ -421,6 +421,23 @@
    "expires": 1796395862,
    "status": "expired",
    "msg_id": null
+  },
+  "dd887b": {
+   "id": "dd887b",
+   "kind": "buy",
+   "trade_key": "AAPL-1796396400",
+   "symbol": "AAPL",
+   "side": "P",
+   "exp": "2026-12-14",
+   "K": 342.5,
+   "occ": "AAPL261214P00342500",
+   "qty": 1,
+   "fmv": 2.876,
+   "limit": 2.97,
+   "created": 1796396435,
+   "expires": 1796396735,
+   "status": "proposed",
+   "msg_id": null
   }
  }
 }
