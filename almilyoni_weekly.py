@@ -548,18 +548,15 @@ START_CAP = 1000.0      # (5 ديسمبر) محاكاة محفظة واقعية:
 
 def portfolio_sim(tr, start=START_CAP):
     """محفظة تبدأ 1000$: كل صفقة تشتري أكبر عدد عقود يسمح فيه الكاش المسوّى وقتها (بسعر أبيان + العمولة).
-    فلوس البيع تتسوى T+1 (حساب كاش بدون مارجن): ما تنستخدم إلا من يوم التداول اللي بعده (تجنّب Good Faith Violation).
-    صفقة ما يكفيها الكاش المسوّى تنتجاهل. (مراجعة Gemini 5 ديسمبر)"""
+    فلوس البيع ترجع للرصيد فوراً وقت الخروج (بدون تسوية T+1 — قرار أحمد 5 ديسمبر: الهدف قياس النمو).
+    صفقة ما يكفيها الكاش (محجوز بصفقة مفتوحة) تنتجاهل."""
     ts = sorted([t for t in tr if t.get('opt_entry') and t.get('opt_exit') is not None and t.get('t_exit')],
                 key=lambda t: t.get('opt_entry_at') or t['t_entry'])
     ev = sorted([(t.get('opt_entry_at') or t['t_entry'], 1, n) for n, t in enumerate(ts)] +
                 [(t['t_exit'], 0, n) for n, t in enumerate(ts)])       # الخروج قبل الدخول لو نفس الثانية
-    def nyday(x): return datetime.fromtimestamp(x, NY).date()
-    cash, rows, held, pend, curve = start, {}, {}, [], []     # pend: (يوم البيع، المبلغ) لين يتسوى
-    def equity(): return cash + sum(v for _, v in pend) + sum(held[k] * ts[k]['opt_entry'] * 100 for k in held)
+    cash, rows, held, curve = start, {}, {}, []
+    def equity(): return cash + sum(held[k] * ts[k]['opt_entry'] * 100 for k in held)
     for tt, kind, n in ev:
-        for p in [p for p in pend if p[0] < nyday(tt)]:
-            cash += p[1]; pend.remove(p)
         t = ts[n]; cost = t['opt_entry'] * 100 + COMM
         if kind == 1:
             q = int(cash // cost)
@@ -569,7 +566,7 @@ def portfolio_sim(tr, start=START_CAP):
                 rows[n] = dict(t=t, q=0, pnl=0.0, bal=None)
         elif n in held:
             q = held.pop(n); got = q * (t['opt_exit'] * 100 - (COMM if t['opt_exit'] > 0 else 0))
-            pend.append((nyday(tt), got))
+            cash += got
             rows[n] = dict(t=t, q=q, pnl=got - q * cost, bal=equity())
             curve.append((tt, equity()))
     key = lambda n: (ts[n].get('opt_entry_at') or ts[n]['t_entry'], n)
@@ -585,12 +582,12 @@ def portfolio_lines(tr, mon, fri):
     b1 = next((b for tt, b in reversed(curve) if tt < t1), b0)
     L = ['', f'## 💼 محفظة 1000$ (الربح والخسارة يتراكمون على رأس المال)',
          f"**الرصيد بنهاية الأسبوع: {b1:,.0f}$** ({100 * (b1 - START_CAP) / START_CAP:+.0f}% من البداية) — الأسبوع بدأ بـ {b0:,.0f}$ ({b1 - b0:+,.0f}$)",
-         'كل صفقة تشتري أكبر عدد عقود يسمح فيه الرصيد؛ فلوس البيع ما تنستخدم إلا ثاني يوم (تسوية T+1 مثل الحساب الحقيقي)، ولو الرصيد ما يكفي الصفقة تنتجاهل.', '',
+         'كل صفقة تشتري أكبر عدد عقود يسمح فيه الرصيد؛ والربح يرجع للرصيد على طول؛ لو الرصيد محجوز بصفقة مفتوحة الصفقة الثانية تنتجاهل.', '',
          '| اليوم | السهم | عدد العقود | الربح / الخسارة | الرصيد بعدها |', '|---|---|---:|---:|---:|']
     for r in wk:
         t = r['t']
         if r['q'] == 0:
-            L.append(f"|{t['day'][5:]}|{t['symbol']}|0|ما كفى الرصيد (محجوز أو لسا ما تسوّى)|—|"); continue
+            L.append(f"|{t['day'][5:]}|{t['symbol']}|0|ما كفى الرصيد (محجوز بصفقة ثانية)|—|"); continue
         L.append(f"|{t['day'][5:]}|{t['symbol']}|{r['q']}|{'✅' if r['pnl'] > 0 else '❌'} {r['pnl']:+,.0f}$|{r['bal']:,.0f}$|")
     return L
 
