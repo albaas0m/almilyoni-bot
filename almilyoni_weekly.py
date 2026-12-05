@@ -543,6 +543,51 @@ def cmd_paper_week(a, _data):
     print('\n'.join(L))
 
 
+START_CAP = 1000.0      # (5 ديسمبر) محاكاة محفظة واقعية: تبدأ 1000$ والربح/الخسارة يتراكم على رأس المال
+
+
+def portfolio_sim(tr, start=START_CAP):
+    """محفظة تبدأ 1000$: كل صفقة تشتري أكبر عدد عقود يسمح فيه الكاش وقتها (بسعر أبيان + العمولة)،
+    والكاش يرجع وقت الخروج بربحه أو خسارته. صفقة ما يكفيها الكاش (لأن الفلوس محجوزة بصفقة ثانية) تنتجاهل."""
+    ts = sorted([t for t in tr if t.get('opt_entry') and t.get('opt_exit') is not None and t.get('t_exit')],
+                key=lambda t: t.get('opt_entry_at') or t['t_entry'])
+    ev = sorted([(t.get('opt_entry_at') or t['t_entry'], 1, n) for n, t in enumerate(ts)] +
+                [(t['t_exit'], 0, n) for n, t in enumerate(ts)])       # الخروج قبل الدخول لو نفس الثانية
+    cash, rows, held = start, {}, {}
+    for _, kind, n in ev:
+        t = ts[n]; cost = t['opt_entry'] * 100 + COMM
+        if kind == 1:
+            q = int(cash // cost)
+            if q >= 1:
+                cash -= q * cost; held[n] = q
+            else:
+                rows[n] = dict(t=t, q=0, pnl=0.0, bal=None)
+        elif n in held:
+            q = held.pop(n); got = q * (t['opt_exit'] * 100 - COMM); cash += got
+            rows[n] = dict(t=t, q=q, pnl=got - q * cost, bal=None)
+        if n in rows and rows[n]['bal'] is None and (kind == 0 or rows[n]['q'] == 0):
+            rows[n]['bal'] = cash + sum(held[k] * (ts[k]['opt_entry'] * 100 + COMM) for k in held)
+    return [rows[n] for n in sorted(rows, key=lambda n: (ts[n]['t_entry'], n))], cash
+
+
+def portfolio_lines(tr, mon, fri):
+    rows, cash = portfolio_sim(tr)
+    if not rows: return []
+    wk = [r for r in rows if str(mon) <= r['t']['day'] <= str(fri)]
+    before = [r for r in rows if r['t']['day'] < str(mon)]
+    b0 = before[-1]['bal'] if before else START_CAP; b1 = wk[-1]['bal'] if wk else b0
+    L = ['', f'## 💼 محفظة 1000$ (الربح والخسارة يتراكمون على رأس المال)',
+         f"**الرصيد بنهاية الأسبوع: {b1:,.0f}$** ({100 * (b1 - START_CAP) / START_CAP:+.0f}% من البداية) — الأسبوع بدأ بـ {b0:,.0f}$ ({b1 - b0:+,.0f}$)",
+         'كل صفقة تشتري أكبر عدد عقود يسمح فيه الرصيد وقتها؛ لو الرصيد محجوز بصفقة ثانية تنتجاهل.', '',
+         '| اليوم | السهم | عدد العقود | الربح / الخسارة | الرصيد بعدها |', '|---|---|---:|---:|---:|']
+    for r in wk:
+        t = r['t']
+        if r['q'] == 0:
+            L.append(f"|{t['day'][5:]}|{t['symbol']}|0|ما كفى الرصيد (محجوز بصفقة ثانية)|—|"); continue
+        L.append(f"|{t['day'][5:]}|{t['symbol']}|{r['q']}|{'✅' if r['pnl'] > 0 else '❌'} {r['pnl']:+,.0f}$|{r['bal']:,.0f}$|")
+    return L
+
+
 def cmd_live_week(a, _data):
     """التقرير الأسبوعي النظيف (قرار 14 نوفمبر): كل صفقة بسعر العقد من أبيان لحظة الدخول ولحظة الخروج."""
     lp = Path(a.state).parent / 'live.json'
@@ -588,6 +633,7 @@ def cmd_live_week(a, _data):
     alld = [t for t in tr if t.get('opt_usd') is not None]
     if alld:
         L += ['', f"**من بداية التسجيل اللحظي بأسعار أبيان:** {sum(t['opt_usd'] for t in alld):+,.0f}$ على {len(alld)} صفقة، ربحت {sum(t['opt_usd'] > 0 for t in alld)}."]
+    L += portfolio_lines(tr, mon, fri)
     print('\n'.join(L))
 
 
