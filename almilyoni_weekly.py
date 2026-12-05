@@ -553,8 +553,8 @@ def portfolio_sim(tr, start=START_CAP):
                 key=lambda t: t.get('opt_entry_at') or t['t_entry'])
     ev = sorted([(t.get('opt_entry_at') or t['t_entry'], 1, n) for n, t in enumerate(ts)] +
                 [(t['t_exit'], 0, n) for n, t in enumerate(ts)])       # الخروج قبل الدخول لو نفس الثانية
-    cash, rows, held = start, {}, {}
-    for _, kind, n in ev:
+    cash, rows, held, curve = start, {}, {}, []     # curve: (وقت الخروج، الرصيد بعده) لحساب رصيد بداية ونهاية الأسبوع بالوقت الفعلي
+    for tt, kind, n in ev:
         t = ts[n]; cost = t['opt_entry'] * 100 + COMM
         if kind == 1:
             q = int(cash // cost)
@@ -565,17 +565,19 @@ def portfolio_sim(tr, start=START_CAP):
         elif n in held:
             q = held.pop(n); got = q * (t['opt_exit'] * 100 - COMM); cash += got
             rows[n] = dict(t=t, q=q, pnl=got - q * cost, bal=None)
+            curve.append((tt, cash + sum(held[k] * (ts[k]['opt_entry'] * 100 + COMM) for k in held)))
         if n in rows and rows[n]['bal'] is None and (kind == 0 or rows[n]['q'] == 0):
             rows[n]['bal'] = cash + sum(held[k] * (ts[k]['opt_entry'] * 100 + COMM) for k in held)
-    return [rows[n] for n in sorted(rows, key=lambda n: (ts[n]['t_entry'], n))], cash
+    return [rows[n] for n in sorted(rows, key=lambda n: (ts[n]['t_entry'], n))], curve
 
 
 def portfolio_lines(tr, mon, fri):
-    rows, cash = portfolio_sim(tr)
+    rows, curve = portfolio_sim(tr, START_CAP)
     if not rows: return []
     wk = [r for r in rows if str(mon) <= r['t']['day'] <= str(fri)]
-    before = [r for r in rows if r['t']['day'] < str(mon)]
-    b0 = before[-1]['bal'] if before else START_CAP; b1 = wk[-1]['bal'] if wk else b0
+    t0 = datetime(mon.year, mon.month, mon.day, tzinfo=NY).timestamp(); t1 = t0 + 5 * 86400
+    b0 = next((b for tt, b in reversed(curve) if tt < t0), START_CAP)
+    b1 = next((b for tt, b in reversed(curve) if tt < t1), b0)
     L = ['', f'## 💼 محفظة 1000$ (الربح والخسارة يتراكمون على رأس المال)',
          f"**الرصيد بنهاية الأسبوع: {b1:,.0f}$** ({100 * (b1 - START_CAP) / START_CAP:+.0f}% من البداية) — الأسبوع بدأ بـ {b0:,.0f}$ ({b1 - b0:+,.0f}$)",
          'كل صفقة تشتري أكبر عدد عقود يسمح فيه الرصيد وقتها؛ لو الرصيد محجوز بصفقة ثانية تنتجاهل.', '',
