@@ -523,6 +523,14 @@ def check_exits(st, now, close_all=False):
             except Exception as e: log('⚠️ تجهيز أمر البيع فشل:', repr(e)[:200])
 
 
+import overnight
+
+
+def _brief_send(text):
+    if not orders.TG_TOKEN: raise RuntimeError('ما فيه TG_TOKEN')
+    if orders._say(load(), text) is None: raise RuntimeError('تيليجرام مو مربوط')
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--once', action='store_true'); ap.add_argument('--test', nargs=2)
     a = ap.parse_args()
@@ -543,6 +551,10 @@ def main():
             last_keep = now
             try: tv.access_token(); abyan.access_token(); save(st, 'لحظي: تجديد الدخول')
             except BaseException as e: log('⚠️ تجديد الدخول فشل:', e)
+        if not closed_day(d) and -30 <= mins < 0:   # (6 ديسمبر) ملخص الجلسة الليلية قبل الافتتاح (للمعلومة، ما يغيّر الصفقات)
+            try:
+                if overnight.maybe_run(st, now, stock_px, _brief_send, log): save(st, 'لحظي: ملخص الجلسة الليلية')
+            except Exception: log('ملخص الليل:', traceback.format_exc()[-300:])
         if closed_day(d) or mins >= cm + 2 or mins < -2:
             done_today = closed_day(d) or mins >= cm + 2          # بعد الإغلاق أو ويكند أو عطلة
             if not closed_day(d) and mins >= cm + 2 and closed != d.date():     # السوق سكر: نحفظ شموع اليوم للتسجيل
