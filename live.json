@@ -476,6 +476,23 @@
    "expires": 1796396735,
    "status": "expired",
    "msg_id": null
+  },
+  "f16898": {
+   "id": "f16898",
+   "kind": "buy",
+   "trade_key": "TSM-1796741100",
+   "symbol": "TSM",
+   "side": "C",
+   "exp": "2026-12-18",
+   "K": 370.0,
+   "occ": "TSM261218C00370000",
+   "qty": 1,
+   "fmv": 3.875,
+   "limit": 4.0,
+   "created": 1796741162,
+   "expires": 1796741462,
+   "status": "proposed",
+   "msg_id": null
   }
  },
  "brief": {
