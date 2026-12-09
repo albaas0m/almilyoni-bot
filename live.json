@@ -574,6 +574,23 @@
    "expires": 1796827862,
    "status": "proposed",
    "msg_id": null
+  },
+  "413519": {
+   "id": "413519",
+   "kind": "buy",
+   "trade_key": "TSM-1796827500",
+   "symbol": "TSM",
+   "side": "C",
+   "exp": "2026-12-18",
+   "K": 360.0,
+   "occ": "TSM261218C00360000",
+   "qty": 1,
+   "fmv": 4.277,
+   "limit": 4.45,
+   "created": 1796827562,
+   "expires": 1796827862,
+   "status": "proposed",
+   "msg_id": null
   }
  },
  "brief": {
