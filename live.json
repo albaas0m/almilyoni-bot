@@ -499,11 +499,12 @@
  "seen": {
   "TSM-1796741100": 1796741162,
   "NVDA-1796827500": 1796827562,
-  "TSM-1796827500": 1796827562
+  "TSM-1796827500": 1796827562,
+  "AMD-1796827500": 1796827562
  },
  "retro_fail": {},
  "relay": {
-  "last_ok": 1796827562,
+  "last_ok": 1796827862,
   "last_id": "1796827510338-635086"
  },
  "tg": {},
@@ -607,7 +608,7 @@
    "limit": 3.95,
    "created": 1796827562,
    "expires": 1796827862,
-   "status": "proposed",
+   "status": "expired",
    "msg_id": null
   },
   "413519": {
@@ -624,7 +625,7 @@
    "limit": 4.45,
    "created": 1796827562,
    "expires": 1796827862,
-   "status": "proposed",
+   "status": "expired",
    "msg_id": null
   },
   "8388f6": {
@@ -641,7 +642,7 @@
    "limit": 4.85,
    "created": 1796827562,
    "expires": 1796827862,
-   "status": "proposed",
+   "status": "expired",
    "msg_id": null
   }
  },
