@@ -524,6 +524,23 @@
    "expires": 1796741462,
    "status": "expired",
    "msg_id": null
+  },
+  "0e66bf": {
+   "id": "0e66bf",
+   "kind": "buy",
+   "trade_key": "NVDA-1796827500",
+   "symbol": "NVDA",
+   "side": "C",
+   "exp": "2026-12-21",
+   "K": 140.0,
+   "occ": "NVDA261221C00140000",
+   "qty": 1,
+   "fmv": 3.799,
+   "limit": 3.95,
+   "created": 1796827562,
+   "expires": 1796827862,
+   "status": "proposed",
+   "msg_id": null
   }
  },
  "brief": {
