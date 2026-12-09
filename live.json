@@ -626,6 +626,23 @@
    "expires": 1796827862,
    "status": "proposed",
    "msg_id": null
+  },
+  "8388f6": {
+   "id": "8388f6",
+   "kind": "buy",
+   "trade_key": "AMD-1796827500",
+   "symbol": "AMD",
+   "side": "C",
+   "exp": "2026-12-21",
+   "K": 490.0,
+   "occ": "AMD261221C00490000",
+   "qty": 1,
+   "fmv": 4.67,
+   "limit": 4.85,
+   "created": 1796827562,
+   "expires": 1796827862,
+   "status": "proposed",
+   "msg_id": null
   }
  },
  "brief": {
