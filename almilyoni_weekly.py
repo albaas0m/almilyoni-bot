@@ -637,11 +637,6 @@ def cmd_live_week(a, _data):
     alld = [t for t in tr if t.get('opt_usd') is not None]
     if alld:
         L += ['', f"**من بداية التسجيل اللحظي بأسعار أبيان:** {sum(t['opt_usd'] for t in alld):+,.0f}$ على {len(alld)} صفقة، ربحت {sum(t['opt_usd'] > 0 for t in alld)}."]
-    try:     # (15 ديسمبر) مقارنة بس: فلتر البعد عن متوسط 50 اليومي (أبعد من 2× المدى اليومي = تجاهل)
-        import ema_gap
-        cmp = ema_gap.compare_lines(ts, 'هالأسبوع') + ema_gap.compare_lines(tr, 'من بداية التسجيل')
-        if cmp: L += ['', '**مقارنة: فلتر البعد عن متوسط 50 اليومي** (ما يمنع صفقات، للمقارنة بس)', *cmp]
-    except Exception as e: L += ['', f'(مقارنة فلتر EMA50 ما اشتغلت: {e!r:.100})']
     L += portfolio_lines(tr, mon, fri)
     print('\n'.join(L))
 

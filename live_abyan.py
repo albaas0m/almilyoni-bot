@@ -71,7 +71,6 @@ def expiries(sym, d0):
 
 
 import contract_select as cs
-import ema_gap   # (15 ديسمبر) فلتر البعد عن متوسط 50 اليومي — مقارنة بس
 TV_LIQ_ON = (ROOT / 'tv_liquidity_on').exists()      # بيانات السيولة من TradingView (طلب واحد لكل دخول): مطفية افتراضياً (حد الطلبات)
 
 
@@ -394,7 +393,6 @@ def retro_enter(st, sig, now, fire_id=None, wh=None):
         rec.update(entry=round(first['o'], 2), target=target, stop=stop, t_exit=int(now), why='بدون عقد',
                    note=f'ما لقيت عقد 100–1000$ عليه صفقة حقيقية خلال 5 دقايق من الإشارة وحجمه ≥ {RETRO_MIN_VOL}: {why}')
         log('دخول بأثر رجعي بدون عقد', key, why)
-    tag_ema_gap(st, rec, now)
     st['trades'].append(rec); save(st, f'لحظي: دخول بأثر رجعي {sym} {side}'); return 'سُجلت'
 
 
@@ -487,22 +485,6 @@ def new_signals(now, st):
     return [t for t in m.trades_for(data) if t['t_entry'] == t_next]
 
 
-
-def tag_ema_gap(st, rec, now):
-    """(15 ديسمبر، مقارنة بس) يعلّم الصفقة إذا فلتر البعد عن EMA50 اليومي كان بيتجاهلها. طلب TradingView واحد لكل سهم باليوم،
-    وأي فشل (حد الطلبات أو غيره) ما يأثر على التسجيل — تبقى الصفقة بدون علامة وما تدخل المقارنة."""
-    try:
-        day = datetime.fromtimestamp(rec['t_entry'], NY).date(); cache = st.setdefault('ema_gap', {})
-        hit = cache.get(rec['symbol'])
-        if not hit or hit.get('day') != day.isoformat():
-            u = tv_budget(now, st); tv_count(u)
-            lv = ema_gap.daily_levels(tv.bars(rec['symbol'], '1D', 120), day)
-            hit = cache[rec['symbol']] = dict(day=day.isoformat(), lv=list(lv) if lv else None)
-        ema_gap.tag(rec, hit['lv'])
-    except Exception as e:
-        log('⚠️ علامة فلتر EMA50 فشلت (ما تأثر على الصفقة):', rec.get('symbol'), repr(e)[:150])
-
-
 def enter(st, t, now):
     key = f"{t['symbol']}-{t['t_entry']}"
     if any(x['key'] == key for x in st['trades']): return
@@ -516,7 +498,6 @@ def enter(st, t, now):
         log('دخول', t['symbol'], t['side'], x['K'], x['exp'], f"{x['price'] * 100:.0f}$", '|', c['why'])
     else:
         rec.update(note='ما لقيت ولا عقد ضمن 100–1000$ بين مرشحي أبيان (3 تواريخ)', t_exit=int(now), why='بدون عقد'); log('دخول بدون عقد', key)
-    tag_ema_gap(st, rec, now)
     st['trades'].append(rec); save(st, f"لحظي: دخول {t['symbol']} {t['side']}")
     if c and orders.ENABLED:     # (1 ديسمبر) يجهّز أمر شراء مقترح بس — ما ينرسل شي بدون موافقة أحمد. أي خطأ هنا ما يأثر على التسجيل
         try: orders.propose_buy(st, rec, getattr(choose_contract, 'cands', []), now); save(st, f"لحظي: أمر مقترح {t['symbol']}")
