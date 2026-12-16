@@ -615,7 +615,7 @@
  ],
  "tv_calls": {
   "day": "2026-12-16",
-  "n": 3
+  "n": 11
  },
  "ntfy": {},
  "tvlog": {
@@ -1385,6 +1385,35 @@
  },
  "wcb": {
   "trades": [],
-  "scans": {}
+  "scans": {
+   "2026-12-16": {
+    "t": 1797453902,
+    "weak": 0,
+    "chosen": [],
+    "ibs": {
+     "NVDA": 0.909,
+     "TSLA": 0.472,
+     "AAPL": 0.462,
+     "AMD": 0.952,
+     "AVGO": 0.872,
+     "LRCX": 0.969,
+     "TSM": 0.953,
+     "ARM": 0.893
+    },
+    "src": {
+     "NVDA": "Yahoo",
+     "TSLA": "Yahoo",
+     "AAPL": "Yahoo",
+     "AMD": "Yahoo",
+     "AVGO": "Yahoo",
+     "LRCX": "Yahoo",
+     "TSM": "Yahoo",
+     "ARM": "Yahoo"
+    }
+   }
+  },
+  "tries": {
+   "2026-12-16": 1
+  }
  }
 }
