@@ -15,6 +15,7 @@ import almilyoni_weekly as m
 import fetch_real as f
 import abyan
 import tv
+import wcb      # (16 ديسمبر) استراتيجية ارتداد الإغلاق الضعيف: تداول ورقي للمقارنة (live.json ← 'wcb')
 import orders   # (1 ديسمبر) أوامر مقترحة بموافقة أحمد على تيليجرام — مطفية بدون orders_on وTG_TOKEN
 
 ROOT = Path(__file__).resolve().parent; LIVE = ROOT / 'live.json'; NY = m.NY; UTC = timezone.utc
@@ -595,6 +596,9 @@ def main():
                 last_bar = bar
                 for t in new_signals(now, st): enter(st, t, now)
             check_exits(st, now, close_all=mins >= cm - 1)                             # دقيقة قبل الإغلاق يقفل الكل
+            try:   # (16 ديسمبر) الاستراتيجية الجديدة: إشارة 15:45 وخروج عند الإغلاق — أي خطأ فيها ما يأثر على البوت
+                wcb.step(st, now, mins, cm, stock_px, choose_contract, opt_px, lambda s: tv.bars(s, '15m', 300), log, save)
+            except Exception as e: log('⚠️ WCB:', repr(e)[:200])
             if orders.ENABLED:   # (1 ديسمبر) كل دقيقة: ردود تيليجرام (موافقة/رفض) — مستقل عن التسجيل
                 try:
                     n0 = json.dumps(st.get('orders', {}), sort_keys=True); orders.poll(st, now)
