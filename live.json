@@ -1382,5 +1382,9 @@
    "stale": false,
    "sent": false
   }
+ },
+ "wcb": {
+  "trades": [],
+  "scans": {}
  }
 }
