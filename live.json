@@ -687,11 +687,12 @@
   "events": 1
  },
  "seen": {
-  "TSLA-1797518700": 1797518762
+  "TSLA-1797518700": 1797518762,
+  "ARM-1797518700": 1797518762
  },
  "retro_fail": {},
  "relay": {
-  "last_ok": 1797518762,
+  "last_ok": 1797519062,
   "last_id": "1797518709099-371656"
  },
  "tg": {},
@@ -897,7 +898,7 @@
    "limit": 4.55,
    "created": 1797518762,
    "expires": 1797519062,
-   "status": "proposed",
+   "status": "expired",
    "msg_id": null
   },
   "23f7bf": {
@@ -914,7 +915,7 @@
    "limit": 4.7,
    "created": 1797518762,
    "expires": 1797519062,
-   "status": "proposed",
+   "status": "expired",
    "msg_id": null
   }
  },
