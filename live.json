@@ -959,6 +959,23 @@
    "expires": 1797519062,
    "status": "expired",
    "msg_id": null
+  },
+  "b717b0": {
+   "id": "b717b0",
+   "kind": "buy",
+   "trade_key": "AAPL-1797606000",
+   "symbol": "AAPL",
+   "side": "C",
+   "exp": "2026-12-28",
+   "K": 335.0,
+   "occ": "AAPL261228C00335000",
+   "qty": 1,
+   "fmv": 2.7,
+   "limit": 2.79,
+   "created": 1797606035,
+   "expires": 1797606335,
+   "status": "proposed",
+   "msg_id": null
   }
  },
  "brief": {
