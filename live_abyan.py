@@ -72,6 +72,7 @@ def expiries(sym, d0):
 
 
 import contract_select as cs
+import daily_cmp
 TV_LIQ_ON = (ROOT / 'tv_liquidity_on').exists()      # بيانات السيولة من TradingView (طلب واحد لكل دخول): مطفية افتراضياً (حد الطلبات)
 
 
@@ -500,6 +501,13 @@ def enter(st, t, now):
     else:
         rec.update(note='ما لقيت ولا عقد ضمن 100–1000$ بين مرشحي أبيان (3 تواريخ)', t_exit=int(now), why='بدون عقد'); log('دخول بدون عقد', key)
     st['trades'].append(rec); save(st, f"لحظي: دخول {t['symbol']} {t['side']}")
+    if c and daily_cmp.active(rec['day']) and now - t['t_entry'] <= daily_cmp.FRESH_SEC:   # (20 ديسمبر) مقارنة العقد اليومي — للمقارنة بس
+        try:
+            d0 = daily_cmp.pick(t['symbol'], t['side'], stock_px(t['symbol']), datetime.fromtimestamp(now, NY).date(), abyan.call, opt_px, m.BUDGET, m.PREM_MIN, m.COMM)
+            if d0: rec.update(d0, d0_entry_at=int(time.time())); log('مقارنة العقد اليومي:', t['symbol'], d0['d0_strike'], d0['d0_expiry'], f"{d0['d0_entry'] * 100:.0f}$")
+            else: log('مقارنة العقد اليومي: ما لقيت عقد يومي ضمن 100–1000$', t['symbol'])
+            save(st, f"لحظي: عقد يومي للمقارنة {t['symbol']}")
+        except (Exception, SystemExit) as e: log('⚠️ مقارنة العقد اليومي فشلت (الصفقة الأساسية سليمة):', repr(e)[:200])
     if c and orders.ENABLED:     # (1 ديسمبر) يجهّز أمر شراء مقترح بس — ما ينرسل شي بدون موافقة أحمد. أي خطأ هنا ما يأثر على التسجيل
         try: orders.propose_buy(st, rec, getattr(choose_contract, 'cands', []), now); save(st, f"لحظي: أمر مقترح {t['symbol']}")
         except Exception as e: log('⚠️ تجهيز الأمر المقترح فشل:', repr(e)[:200])
@@ -518,6 +526,8 @@ def check_exits(st, now, close_all=False):
         usd = None if p is None else round((p - r['opt_entry']) * 100 - 2 * m.COMM)
         r['opt_usd'] = usd
         log('خروج', r['symbol'], why, f'{p * 100:.0f}$' if p else '—', usd)
+        try: daily_cmp.on_exit(r, opt_px, m.COMM)      # (20 ديسمبر) سعر العقد اليومي لحظة نفس الخروج — للمقارنة بس
+        except (Exception, SystemExit) as e: log('⚠️ سعر العقد اليومي عند الخروج فشل:', repr(e)[:200])
         save(st, f"لحظي: خروج {r['symbol']} ({why})")
         if orders.ENABLED:       # (1 ديسمبر) إذا فيه شراء حقيقي انرسل لهالصفقة: يجهّز أمر البيع للموافقة
             try: orders.propose_sell(st, r, p, now) and save(st, f"لحظي: أمر بيع مقترح {r['symbol']}")

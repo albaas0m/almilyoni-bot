@@ -638,6 +638,9 @@ def cmd_live_week(a, _data):
     if alld:
         L += ['', f"**من بداية التسجيل اللحظي بأسعار أبيان:** {sum(t['opt_usd'] for t in alld):+,.0f}$ على {len(alld)} صفقة، ربحت {sum(t['opt_usd'] > 0 for t in alld)}."]
     L += portfolio_lines(tr, mon, fri)
+    try:   # (20 ديسمبر) مقارنة العقد اليومي (أسبوع تجربة)
+        import daily_cmp; L += daily_cmp.week_lines(tr, mon, fri)
+    except Exception as e: L += ['', f'⚠️ قسم مقارنة العقد اليومي ما انطبع: {e!r}'[:200]]
     try:   # (16 ديسمبر) مقارنة الاستراتيجية الجديدة (ارتداد الإغلاق الضعيف) مع البوت
         import wcb; L += wcb.week_lines(json.loads(lp.read_text()) if lp.exists() else {}, mon, fri, tr)
     except Exception as e: L += ['', f'⚠️ قسم الاستراتيجية الجديدة ما انطبع: {e!r}'[:200]]
