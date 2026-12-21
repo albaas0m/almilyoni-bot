@@ -757,7 +757,15 @@
    "d0_expiry": "2026-12-24",
    "d0_strike": 195.0,
    "d0_entry": 5.453,
-   "d0_entry_at": 1797864414
+   "d0_entry_at": 1797864414,
+   "t_exit": 1797886742,
+   "exit": 197.133,
+   "why": "نهاية الجلسة",
+   "opt_exit": 3.396,
+   "opt_usd": -105,
+   "d0_exit_done": true,
+   "d0_exit": 4.396,
+   "d0_usd": -108
   }
  ],
  "tv_calls": {
