@@ -762,7 +762,7 @@
  ],
  "tv_calls": {
   "day": "2026-12-21",
-  "n": 6
+  "n": 14
  },
  "ntfy": {},
  "tvlog": {
@@ -1885,10 +1885,35 @@
      "TSM": "Yahoo",
      "ARM": "Yahoo"
     }
+   },
+   "2026-12-21": {
+    "t": 1797885902,
+    "weak": 1,
+    "chosen": [],
+    "ibs": {
+     "NVDA": 0.207,
+     "TSLA": 0.055,
+     "AAPL": 0.98,
+     "AMD": 0.295,
+     "AVGO": 0.433,
+     "LRCX": 0.262,
+     "TSM": 0.277,
+     "ARM": 0.413
+    },
+    "src": {
+     "NVDA": "Yahoo",
+     "TSLA": "Yahoo",
+     "AAPL": "Yahoo",
+     "AMD": "Yahoo",
+     "AVGO": "Yahoo",
+     "LRCX": "Yahoo",
+     "TSM": "Yahoo",
+     "ARM": "Yahoo"
+    }
    }
   },
   "tries": {
-   "2026-12-18": 1
+   "2026-12-21": 1
   },
   "exit_day": "2026-12-18"
  }
