@@ -644,6 +644,9 @@ def cmd_live_week(a, _data):
     try:   # (16 ديسمبر) مقارنة الاستراتيجية الجديدة (ارتداد الإغلاق الضعيف) مع البوت
         import wcb; L += wcb.week_lines(json.loads(lp.read_text()) if lp.exists() else {}, mon, fri, tr)
     except Exception as e: L += ['', f'⚠️ قسم الاستراتيجية الجديدة ما انطبع: {e!r}'[:200]]
+    try:   # (21 ديسمبر) مقارنة شريط المتوسطات بالعقود اليومية
+        import ribbon; L += ribbon.week_lines(json.loads(lp.read_text()) if lp.exists() else {}, mon, fri, tr)
+    except Exception as e: L += ['', f'⚠️ قسم شريط المتوسطات ما انطبع: {e!r}'[:200]]
     print('\n'.join(L))
 
 

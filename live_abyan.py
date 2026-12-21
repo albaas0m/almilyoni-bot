@@ -73,6 +73,7 @@ def expiries(sym, d0):
 
 import contract_select as cs
 import daily_cmp
+import ribbon   # (21 ديسمبر) شريط المتوسطات بالعقود اليومية — مقارنة بس
 TV_LIQ_ON = (ROOT / 'tv_liquidity_on').exists()      # بيانات السيولة من TradingView (طلب واحد لكل دخول): مطفية افتراضياً (حد الطلبات)
 
 
@@ -610,6 +611,9 @@ def main():
             try:   # (16 ديسمبر) الاستراتيجية الجديدة: إشارة 15:45 وخروج عند الإغلاق — أي خطأ فيها ما يأثر على البوت
                 wcb.step(st, now, mins, cm, stock_px, choose_contract, opt_px, lambda s: tv.bars(s, '15m', 300), log, save)
             except Exception as e: log('⚠️ WCB:', repr(e)[:200])
+            try:   # (21 ديسمبر، طلب أحمد) شريط المتوسطات بالعقود اليومية: تداول ورقي للمقارنة بس — أي خطأ فيه ما يأثر على البوت
+                ribbon.step(st, now, mins, cm, stock_px, opt_px, abyan.call, lambda s: tv.bars(s, '15m', 300), tv.blocked_until, log, save)
+            except (Exception, SystemExit) as e: log('⚠️ شريط المتوسطات:', repr(e)[:200])
             if orders.ENABLED:   # (1 ديسمبر) كل دقيقة: ردود تيليجرام (موافقة/رفض) — مستقل عن التسجيل
                 try:
                     n0 = json.dumps(st.get('orders', {}), sort_keys=True); orders.poll(st, now)
