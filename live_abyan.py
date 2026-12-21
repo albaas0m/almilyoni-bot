@@ -501,7 +501,8 @@ def enter(st, t, now):
     else:
         rec.update(note='ما لقيت ولا عقد ضمن 100–1000$ بين مرشحي أبيان (3 تواريخ)', t_exit=int(now), why='بدون عقد'); log('دخول بدون عقد', key)
     st['trades'].append(rec); save(st, f"لحظي: دخول {t['symbol']} {t['side']}")
-    if c and daily_cmp.active(rec['day']) and now - t['t_entry'] <= daily_cmp.FRESH_SEC:   # (20 ديسمبر) مقارنة العقد اليومي — للمقارنة بس
+    dnow = datetime.fromtimestamp(now, NY)   # (21 ديسمبر) ولا دخول بعد إغلاق السوق (24 ديسمبر يقفل 1:00 الظهر) يدخل المقارنة
+    if c and daily_cmp.active(rec['day']) and now - t['t_entry'] <= daily_cmp.FRESH_SEC and dnow.hour * 60 + dnow.minute - 570 < close_min(dnow) - 1:   # (20 ديسمبر) مقارنة العقد اليومي — للمقارنة بس
         try:
             d0 = daily_cmp.pick(t['symbol'], t['side'], stock_px(t['symbol']), datetime.fromtimestamp(now, NY).date(), abyan.call, opt_px, m.BUDGET, m.PREM_MIN, m.COMM)
             if d0: rec.update(d0, d0_entry_at=int(time.time())); log('مقارنة العقد اليومي:', t['symbol'], d0['d0_strike'], d0['d0_expiry'], f"{d0['d0_entry'] * 100:.0f}$")
