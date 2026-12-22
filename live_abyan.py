@@ -45,7 +45,7 @@ def load():
 def save(st, msg, data=False):
     LIVE.write_text(json.dumps(st, ensure_ascii=False, indent=1))
     # (20 نوفمبر) كان git pull --rebase يفشل بسبب تعديلات data/ غير المحفوظة فما ينرفع شي أبداً: --autostash + إعادة محاولة + نسجل الفشل
-    cmd = ('(git add tv_quota.json 2>/dev/null; true) && git add live.json abyan_token.enc tv_token.enc' + (' data' if data else '') + ' && (git diff --cached --quiet || git commit -qm "' + msg + '") && '
+    cmd = ('(git add tv_quota.json 2>/dev/null; true) && git add live.json abyan_token.enc tv_token.enc && (for f in quotes-????-??-??.enc; do if [ -f "$f" ]; then git add -- "$f" || exit 1; fi; done)' + (' && git add data' if data else '') + ' && (git diff --cached --quiet || git commit -qm "' + msg + '") && '
            'for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep 5; done; exit 1')
     try:   # نحفظ في الريبو على طول (عشان لو الجوب انقطع ما يضيع شي)
         r = subprocess.run(cmd, shell=True, cwd=ROOT, timeout=180, capture_output=True, text=True, executable='/bin/bash')
@@ -553,6 +553,7 @@ def main():
         t0 = time.time(); S = stock_px(a.test[0]); c = choose_contract(a.test[0], a.test[1], S, 0.02 * S / 3, time.time(), load())
         log(a.test, 'السهم', S, '← العقد', c and (c['c']['exp'].isoformat(), c['c']['K'], f"{c['c']['price'] * 100:.0f}$", c['why']), f'({time.time() - t0:.1f} ثانية)')
         save(load(), 'لحظي: اختبار'); return
+    recorder = None
     st = load(); log('مصدر الإشارات:', ('مستقبل Google (أساسي) + ' if RELAY else '') + ('سجل تنبيهات TradingView (أساسي)' + (' + ntfy (سريع)' if WEBHOOK else '')) if SIGNAL_ALERTS else 'طلب الشموع من TradingView'); last_bar = None; closed = None; last_rec = 0.0; last_keep = 0.0; tl = dict(bar=None, due=0.0, tries=0, done=False)
     while True:
         now = time.time(); d = datetime.fromtimestamp(now, NY); mins = d.hour * 60 + d.minute - 570; cm = close_min(d)
@@ -621,12 +622,25 @@ def main():
                 except Exception as e: log('⚠️ قراءة تيليجرام فشلت:', repr(e)[:200])
         except Exception:
             log(traceback.format_exc()[-600:])
+        if not a.once and 0 <= mins <= cm+1 and not closed_day(d):
+            try:
+                if recorder is None:
+                    from market_log import Recorder
+                    recorder = Recorder(ROOT, abyan._key())
+                stamp = time.time()
+                bell = int(d.replace(hour=9,minute=30,second=0,microsecond=0).timestamp()) + cm*60
+                if recorder.tick(st,stamp,bell,abyan.call,log):
+                    save(st,'market-log: encrypted observations')
+            except (Exception,SystemExit) as exc:
+                log('market-log error',type(exc).__name__)
         if a.once: break
         if int(now) // 1800 != int(time.time() + 60) // 1800: save(st, 'لحظي: حفظ التوكن')   # كل نص ساعة
         nxt = time.time() + max(5, 60 - time.time() % 60 + 2)
         if SIGNAL_ALERTS:     # نصحى بالضبط بعد إغلاق الشمعة بـ 35 ثانية (وعند موعد إعادة المحاولة) مو بس على رأس الدقيقة
             cand = [c for c in ((tl['due'] if not tl['done'] and tl['bar'] is not None else 0), (int(time.time()) // 900 + 1) * 900 + TVLOG_DELAY) if c > time.time() + 1]
             nxt = min([nxt] + cand)
+        if recorder is not None and recorder.job:
+            nxt=min(nxt,time.time()+12)
         time.sleep(max(1, nxt - time.time()))
 
 
