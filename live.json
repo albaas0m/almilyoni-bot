@@ -783,7 +783,7 @@
  },
  "retro_fail": {},
  "relay": {
-  "last_ok": 1798037162,
+  "last_ok": 1798037417,
   "last_id": "1797864318927-897877"
  },
  "tg": {},
@@ -2117,7 +2117,10 @@
    "TSLA": true,
    "AAPL": true,
    "AMD": true,
-   "AVGO": true
+   "AVGO": true,
+   "LRCX": false,
+   "TSM": false,
+   "ARM": false
   }
  }
 }
