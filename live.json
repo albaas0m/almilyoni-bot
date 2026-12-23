@@ -783,7 +783,7 @@
  },
  "retro_fail": {},
  "relay": {
-  "last_ok": 1798037116,
+  "last_ok": 1798037162,
   "last_id": "1797864318927-897877"
  },
  "tg": {},
@@ -2091,10 +2091,33 @@
   "exit_day": "2026-12-22"
  },
  "ribbon": {
-  "trades": [],
+  "trades": [
+   {
+    "key": "RB-AVGO-1798037100",
+    "day": "2026-12-23",
+    "symbol": "AVGO",
+    "side": "C",
+    "t_entry": 1798037162,
+    "entry": 393.905,
+    "atr": 2.8661,
+    "stop": 389.61,
+    "d0_expiry": "2026-12-23",
+    "d0_strike": 395.0,
+    "d0_entry": 2.042,
+    "d0_entry_at": 1798037162
+   }
+  ],
   "day": "2026-12-23",
-  "tv": 0,
-  "scanned": [],
-  "exp_ok": {}
+  "tv": 5,
+  "scanned": [
+   1798037100
+  ],
+  "exp_ok": {
+   "NVDA": true,
+   "TSLA": true,
+   "AAPL": true,
+   "AMD": true,
+   "AVGO": true
+  }
  }
 }
