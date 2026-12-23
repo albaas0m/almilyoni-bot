@@ -2092,27 +2092,9 @@
  },
  "ribbon": {
   "trades": [],
-  "day": "2026-12-22",
+  "day": "2026-12-23",
   "tv": 0,
-  "scanned": [
-   1797950700,
-   1797951600,
-   1797952500,
-   1797953400,
-   1797954300,
-   1797955200,
-   1797956100,
-   1797957000
-  ],
-  "exp_ok": {
-   "NVDA": false,
-   "TSLA": false,
-   "AAPL": false,
-   "AMD": false,
-   "AVGO": false,
-   "LRCX": false,
-   "TSM": false,
-   "ARM": false
-  }
+  "scanned": [],
+  "exp_ok": {}
  }
 }
