@@ -2207,27 +2207,9 @@
     "opt_usd": 203
    }
   ],
-  "day": "2026-12-23",
-  "tv": 8,
-  "scanned": [
-   1798037100,
-   1798038000,
-   1798038900,
-   1798039800,
-   1798040700,
-   1798041600,
-   1798042500,
-   1798043400
-  ],
-  "exp_ok": {
-   "NVDA": true,
-   "TSLA": true,
-   "AAPL": true,
-   "AMD": true,
-   "AVGO": true,
-   "LRCX": false,
-   "TSM": false,
-   "ARM": false
-  }
+  "day": "2026-12-24",
+  "tv": 0,
+  "scanned": [],
+  "exp_ok": {}
  }
 }
