@@ -770,7 +770,7 @@
  ],
  "tv_calls": {
   "day": "2026-12-24",
-  "n": 1
+  "n": 9
  },
  "ntfy": {},
  "tvlog": {
@@ -783,7 +783,7 @@
  },
  "retro_fail": {},
  "relay": {
-  "last_ok": 1798134015,
+  "last_ok": 1798134317,
   "last_id": "1797864318927-897877"
  },
  "tg": {},
@@ -2178,10 +2178,38 @@
      "TSM": "Yahoo",
      "ARM": "Yahoo"
     }
+   },
+   "2026-12-24": {
+    "t": 1798134302,
+    "weak": 4,
+    "chosen": [
+     "LRCX",
+     "AMD"
+    ],
+    "ibs": {
+     "NVDA": 0.428,
+     "TSLA": 0.061,
+     "AAPL": 0.879,
+     "AMD": 0.073,
+     "AVGO": 0.327,
+     "LRCX": 0.116,
+     "TSM": 0.036,
+     "ARM": 0.312
+    },
+    "src": {
+     "NVDA": "Yahoo",
+     "TSLA": "Yahoo",
+     "AAPL": "Yahoo",
+     "AMD": "Yahoo",
+     "AVGO": "Yahoo",
+     "LRCX": "Yahoo",
+     "TSM": "Yahoo",
+     "ARM": "Yahoo"
+    }
    }
   },
   "tries": {
-   "2026-12-23": 1
+   "2026-12-24": 1
   },
   "exit_day": "2026-12-23"
  },
