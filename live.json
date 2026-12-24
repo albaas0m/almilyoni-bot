@@ -783,7 +783,7 @@
  },
  "retro_fail": {},
  "relay": {
-  "last_ok": 1798123515,
+  "last_ok": 1798123815,
   "last_id": "1797864318927-897877"
  },
  "tg": {},
@@ -2208,8 +2208,17 @@
    }
   ],
   "day": "2026-12-24",
-  "tv": 0,
-  "scanned": [],
-  "exp_ok": {}
+  "tv": 5,
+  "scanned": [
+   1798123500
+  ],
+  "exp_ok": {
+   "NVDA": true,
+   "TSLA": true,
+   "AAPL": true,
+   "AMD": true,
+   "AVGO": true,
+   "LRCX": true
+  }
  }
 }
