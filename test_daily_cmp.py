@@ -48,7 +48,7 @@ def test_exit_and_report():
     assert d.week_lines([dict(day='2026-12-21', opt_usd=10)], date(2026, 12, 21), date(2026, 12, 25)) == []
 
 def test_active():
-    assert d.active('2026-12-21') and d.active('2026-12-24') and not d.active('2026-12-28') and not d.active('2026-12-18')
+    assert d.active('2026-12-21') and d.active('2026-12-31') and not d.active('2027-01-04') and not d.active('2026-12-18')
 
 if __name__ == '__main__':
     n = 0
