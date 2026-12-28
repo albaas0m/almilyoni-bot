@@ -2024,6 +2024,49 @@
    ],
    "stale": false,
    "sent": false
+  },
+  "2026-12-28": {
+   "t": 1798466458,
+   "rows": [
+    {
+     "sym": "NVDA",
+     "err": "سعر أبيان فشل: RuntimeError(\"ما قدرت أتصل بأبيان: (403, '<html>\\\\r\\\\n<head>"
+    },
+    {
+     "sym": "TSLA",
+     "err": "سعر أبيان فشل: RuntimeError(\"ما قدرت أتصل بأبيان: (403, '<html>\\\\r\\\\n<head>"
+    },
+    {
+     "sym": "AAPL",
+     "err": "سعر أبيان فشل: RuntimeError(\"ما قدرت أتصل بأبيان: (403, '<html>\\\\r\\\\n<head>"
+    },
+    {
+     "sym": "AMD",
+     "err": "سعر أبيان فشل: RuntimeError(\"ما قدرت أتصل بأبيان: (403, '<html>\\\\r\\\\n<head>"
+    },
+    {
+     "sym": "AVGO",
+     "err": "سعر أبيان فشل: RuntimeError(\"ما قدرت أتصل بأبيان: (403, '<html>\\\\r\\\\n<head>"
+    },
+    {
+     "sym": "LRCX",
+     "err": "سعر أبيان فشل: RuntimeError(\"ما قدرت أتصل بأبيان: (403, '<html>\\\\r\\\\n<head>"
+    },
+    {
+     "sym": "TSM",
+     "err": "سعر أبيان فشل: RuntimeError(\"ما قدرت أتصل بأبيان: (403, '<html>\\\\r\\\\n<head>"
+    },
+    {
+     "sym": "ARM",
+     "err": "سعر أبيان فشل: RuntimeError(\"ما قدرت أتصل بأبيان: (403, '<html>\\\\r\\\\n<head>"
+    },
+    {
+     "sym": "SPY",
+     "err": "سعر أبيان فشل: RuntimeError(\"ما قدرت أتصل بأبيان: (403, '<html>\\\\r\\\\n<head>"
+    }
+   ],
+   "stale": false,
+   "sent": false
   }
  },
  "wcb": {
